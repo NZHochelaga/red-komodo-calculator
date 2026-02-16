@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RED Komodo 6K Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            color: #ffffff;
+            padding: 20px 20px 100px 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: #2a2a2a;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #ff0000;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: #999;
+            margin-bottom: 24px;
+        }
+
+        .scenario {
+            display: none;
+        }
+
+        .scenario.active {
+            display: block;
+        }
+
+        .field {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+            color: #ffffff;
+        }
+
+        select {
+            width: 100%;
+            padding: 14px 16px;
+            background: #1a1a1a;
+            border: 1px solid #404040;
+            border-radius: 8px;
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L6 6L11 1' stroke='%23ffffff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            padding-right: 40px;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #ff0000;
+        }
+
+        select:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            color: #666;
+        }
+
+        .results {
+            margin-top: 32px;
+            background: #1a1a1a;
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid #404040;
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #333;
+        }
+
+        .result-row:last-child {
+            border-bottom: none;
+        }
+
+        .result-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .result-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .result-value.highlight {
+            color: #ff0000;
+        }
+
+        .info-box {
+            margin-top: 20px;
+            padding: 16px;
+            background: #2d1a1a;
+            border-left: 4px solid #ff0000;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .info-box p {
+            font-size: 13px;
+            color: #ccc;
+            line-height: 1.5;
+        }
+
+        .export-btn {
+            width: 100%;
+            margin-top: 20px;
+            padding: 14px;
+            background: #333;
+            border: 1px solid #404040;
+            border-radius: 8px;
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .export-btn:hover {
+            background: #404040;
+        }
+
+        .tabs-container {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #1a1a1a;
+            border-top: 1px solid #404040;
+            padding: 8px;
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            z-index: 100;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .tab {
+            flex-shrink: 0;
+            min-width: 100px;
+            padding: 12px 16px;
+            background: #2a2a2a;
+            border: 1px solid #404040;
+            border-radius: 8px;
+            color: #999;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .tab.active {
+            background: #ff0000;
+            color: #ffffff;
+            border-color: #ff0000;
+        }
+
+        .tab-name {
+            flex: 1;
+        }
+
+        .tab-close {
+            opacity: 0.6;
+            font-size: 18px;
+            line-height: 1;
+            transition: opacity 0.2s;
+            padding: 0 4px;
+        }
+
+        .tab-close:hover {
+            opacity: 1;
+        }
+
+        .tab.active .tab-close {
+            opacity: 0.8;
+        }
+
+        .tab-add {
+            flex-shrink: 0;
+            width: 44px;
+            padding: 12px;
+            background: #2a2a2a;
+            border: 1px dashed #404040;
+            border-radius: 8px;
+            color: #999;
+            font-size: 20px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .tab-add:hover {
+            background: #333;
+            border-color: #ff0000;
+            color: #ff0000;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 20px;
+            }
+
+            .result-value {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>RED Komodo 6K Calculator</h1>
+        <p class="subtitle">Storage & Data Rate Calculator</p>
+
+        <div id="scenariosContainer">
+            <!-- Scenarios will be dynamically generated here -->
+        </div>
+
+        <button class="export-btn" id="exportBtn">Export to Notes</button>
+    </div>
+
+    <div class="tabs-container" id="tabsContainer">
+        <!-- Tabs will be dynamically generated here -->
+    </div>
+
+    <script>
+        // Sensor resolution data
+        const sensorModes = {
+            '6k_17_9': { 
+                width: 6144, height: 3240, name: '6K 17:9',
+                frameRates: [23.976, 24, 25, 29.97, 30, 39.96, 40]
+            },
+            '6k_2_4_1': { 
+                width: 6144, height: 2592, name: '6K 2.4:1',
+                frameRates: [23.976, 24, 25, 29.97, 30, 47.95, 48, 49.95, 50]
+            },
+            '6k_16_9': { 
+                width: 5760, height: 3240, name: '6K 16:9',
+                frameRates: [23.976, 24, 25, 29.97, 30, 39.96, 40]
+            },
+            '5k_17_9': { 
+                width: 5120, height: 2700, name: '5K 17:9',
+                frameRates: [23.976, 24, 25, 29.97, 30, 47.95, 48]
+            },
+            '4k_17_9': { 
+                width: 4096, height: 2160, name: '4K 17:9',
+                frameRates: [23.976, 24, 25, 29.97, 30, 47.95, 48, 50, 59.94, 60]
+            },
+            '2k_17_9': { 
+                width: 2048, height: 1080, name: '2K 17:9',
+                frameRates: [23.976, 24, 25, 29.97, 30, 47.95, 48, 50, 59.94, 60, 90, 96, 100, 119.88, 120]
+            }
+        };
+
+        // Data rates based on RED official specs
+        const baselineDataRates = {
+            'hq': 280,
+            'mq': 175,
+            'lq': 110,
+            'elq': 73
+        };
+
+        const baselineConfig = {
+            sensorMode: '6k_17_9',
+            fps: 24,
+            pixelCount: 6144 * 3240
+        };
+
+        // State management
+        let scenarios = [];
+        let activeScenarioId = null;
+        let nextId = 1;
+
+        // Initialize app
+        function init() {
+            loadFromStorage();
+            if (scenarios.length === 0) {
+                addScenario();
+            }
+            renderAll();
+            
+            // Export button
+            document.getElementById('exportBtn').addEventListener('click', exportToNotes);
+        }
+
+        // Load scenarios from localStorage
+        function loadFromStorage() {
+            const saved = localStorage.getItem('redKomodoScenarios');
+            if (saved) {
+                const data = JSON.parse(saved);
+                scenarios = data.scenarios || [];
+                nextId = data.nextId || 1;
+                activeScenarioId = data.activeScenarioId || (scenarios.length > 0 ? scenarios[0].id : null);
+            }
+        }
+
+        // Save scenarios to localStorage
+        function saveToStorage() {
+            localStorage.setItem('redKomodoScenarios', JSON.stringify({
+                scenarios,
+                nextId,
+                activeScenarioId
+            }));
+        }
+
+        // Add new scenario
+        function addScenario() {
+            const id = nextId++;
+            const scenario = {
+                id,
+                name: `Scenario ${id}`,
+                sensorMode: '6k_17_9',
+                recordFormat: 'mq',
+                fps: 24,
+                magSize: 256,
+                cardCount: 1
+            };
+            scenarios.push(scenario);
+            activeScenarioId = id;
+            saveToStorage();
+            renderAll();
+        }
+
+        // Remove scenario
+        function removeScenario(id) {
+            if (scenarios.length === 1) return; // Keep at least one
+            
+            scenarios = scenarios.filter(s => s.id !== id);
+            if (activeScenarioId === id) {
+                activeScenarioId = scenarios[0].id;
+            }
+            saveToStorage();
+            renderAll();
+        }
+
+        // Switch active scenario
+        function switchScenario(id) {
+            activeScenarioId = id;
+            saveToStorage();
+            renderAll();
+        }
+
+        // Update scenario
+        function updateScenario(id, field, value) {
+            const scenario = scenarios.find(s => s.id === id);
+            if (scenario) {
+                scenario[field] = value;
+                saveToStorage();
+                calculateScenario(id);
+            }
+        }
+
+        // Rename scenario
+        function renameScenario(id) {
+            const scenario = scenarios.find(s => s.id === id);
+            if (scenario) {
+                const newName = prompt('Enter scenario name:', scenario.name);
+                if (newName && newName.trim()) {
+                    scenario.name = newName.trim();
+                    saveToStorage();
+                    renderTabs();
+                }
+            }
+        }
+
+        // Create scenario HTML
+        function createScenarioHTML(scenario) {
+            return `
+                <div class="scenario ${scenario.id === activeScenarioId ? 'active' : ''}" data-id="${scenario.id}">
+                    <div class="field">
+                        <label>Camera:</label>
+                        <select disabled>
+                            <option value="komodo">KOMODO</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label>Sensor Mode:</label>
+                        <select class="sensor-mode">
+                            ${Object.keys(sensorModes).map(key => 
+                                `<option value="${key}" ${scenario.sensorMode === key ? 'selected' : ''}>${sensorModes[key].name}</option>`
+                            ).join('')}
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label>Record Format:</label>
+                        <select class="record-format">
+                            <!-- Will be populated dynamically -->
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label>FPS:</label>
+                        <select class="fps">
+                            <!-- Will be populated dynamically -->
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label>Proxy:</label>
+                        <select disabled>
+                            <option value="none">NONE</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label>Mag Size:</label>
+                        <select class="mag-size">
+                            <option value="128" ${scenario.magSize === 128 ? 'selected' : ''}>128GB</option>
+                            <option value="256" ${scenario.magSize === 256 ? 'selected' : ''}>256GB</option>
+                            <option value="512" ${scenario.magSize === 512 ? 'selected' : ''}>512GB</option>
+                            <option value="1024" ${scenario.magSize === 1024 ? 'selected' : ''}>1TB</option>
+                            <option value="2048" ${scenario.magSize === 2048 ? 'selected' : ''}>2TB</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label>Number of Cards:</label>
+                        <select class="card-count">
+                            ${[1,2,3,4,5,6,7,8,9,10].map(n => 
+                                `<option value="${n}" ${(scenario.cardCount || 1) === n ? 'selected' : ''}>${n}</option>`
+                            ).join('')}
+                        </select>
+                    </div>
+
+                    <div class="results">
+                        <div class="result-row">
+                            <span class="result-label">Total Storage:</span>
+                            <span class="result-value total-storage">--</span>
+                        </div>
+                        <div class="result-row">
+                            <span class="result-label">Record Time:</span>
+                            <div style="display: flex; flex-direction: column; align-items: flex-end;">
+                                <span class="result-value record-time">--</span>
+                                <span class="result-value record-time-min" style="font-size: 14px; margin-top: 4px;"></span>
+                            </div>
+                        </div>
+                        <div class="result-row mbps-row" style="cursor: pointer;">
+                            <span class="result-label">MB/s:</span>
+                            <div style="display: flex; flex-direction: column; align-items: flex-end;">
+                                <span class="result-value highlight mbps">--</span>
+                                <span class="result-value mbits" style="font-size: 14px; margin-top: 4px;">-- Mb/s</span>
+                            </div>
+                        </div>
+                        <div class="result-row">
+                            <span class="result-label">GB/Hr:</span>
+                            <span class="result-value gbhr">--</span>
+                        </div>
+                        <div class="result-row">
+                            <span class="result-label">TB/Hr:</span>
+                            <span class="result-value tbhr">--</span>
+                        </div>
+                    </div>
+
+                    <div class="info-box">
+                        <p><strong>MB/s output</strong> helps you match card performance to recording requirements. Test your cards with AJA System Test Lite and compare the write speeds to ensure reliable recording. <strong>ELQ mode</strong> added in firmware 1.7+ provides ~50% longer recording times, ideal for documentary and interview work.</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Render all scenarios
+        function renderScenarios() {
+            const container = document.getElementById('scenariosContainer');
+            container.innerHTML = scenarios.map(s => createScenarioHTML(s)).join('');
+            
+            // Attach event listeners
+            scenarios.forEach(scenario => {
+                const el = container.querySelector(`[data-id="${scenario.id}"]`);
+                
+                el.querySelector('.sensor-mode').addEventListener('change', (e) => {
+                    updateScenario(scenario.id, 'sensorMode', e.target.value);
+                    updateFrameRates(scenario.id);
+                    updateRecordFormatLabels(scenario.id);
+                });
+                
+                el.querySelector('.record-format').addEventListener('change', (e) => {
+                    updateScenario(scenario.id, 'recordFormat', e.target.value);
+                });
+                
+                el.querySelector('.fps').addEventListener('change', (e) => {
+                    updateScenario(scenario.id, 'fps', parseFloat(e.target.value));
+                    updateRecordFormatLabels(scenario.id);
+                });
+                
+                el.querySelector('.mag-size').addEventListener('change', (e) => {
+                    updateScenario(scenario.id, 'magSize', parseInt(e.target.value));
+                });
+
+                el.querySelector('.card-count').addEventListener('change', (e) => {
+                    updateScenario(scenario.id, 'cardCount', parseInt(e.target.value));
+                });
+
+                el.querySelector('.mbps-row').addEventListener('click', () => {
+                    const infoBox = el.querySelector('.info-box');
+                    infoBox.style.display = infoBox.style.display === 'none' ? 'block' : 'none';
+                });
+                
+                // Initialize dropdowns
+                updateFrameRates(scenario.id);
+                updateRecordFormatLabels(scenario.id);
+            });
+        }
+
+        // Update frame rates for a scenario
+        function updateFrameRates(id) {
+            const scenario = scenarios.find(s => s.id === id);
+            const el = document.querySelector(`[data-id="${id}"]`);
+            const fpsSelect = el.querySelector('.fps');
+            const sensor = sensorModes[scenario.sensorMode];
+            
+            fpsSelect.innerHTML = sensor.frameRates.map(fps => 
+                `<option value="${fps}" ${scenario.fps === fps ? 'selected' : ''}>${fps}</option>`
+            ).join('');
+            
+            // Update scenario fps if current value not available
+            if (!sensor.frameRates.includes(scenario.fps)) {
+                scenario.fps = sensor.frameRates.includes(24) ? 24 : sensor.frameRates[0];
+                fpsSelect.value = scenario.fps;
+                saveToStorage();
+            }
+        }
+
+        // Update record format labels with MB/s
+        function updateRecordFormatLabels(id) {
+            const scenario = scenarios.find(s => s.id === id);
+            const el = document.querySelector(`[data-id="${id}"]`);
+            const formatSelect = el.querySelector('.record-format');
+            const sensor = sensorModes[scenario.sensorMode];
+            
+            const pixelCount = sensor.width * sensor.height;
+            const pixelRatio = pixelCount / baselineConfig.pixelCount;
+            const fpsRatio = scenario.fps / baselineConfig.fps;
+            
+            formatSelect.innerHTML = Object.keys(baselineDataRates).map(key => {
+                const baseRate = baselineDataRates[key];
+                const scaledRate = Math.round(baseRate * pixelRatio * fpsRatio);
+                const formatName = key.toUpperCase();
+                return `<option value="${key}" ${scenario.recordFormat === key ? 'selected' : ''}>REDCODE ${formatName} (${scaledRate} MB/s)</option>`;
+            }).join('');
+            
+            calculateScenario(id);
+        }
+
+        // Calculate results for a scenario
+        function calculateScenario(id) {
+            const scenario = scenarios.find(s => s.id === id);
+            const el = document.querySelector(`[data-id="${id}"]`);
+            const sensor = sensorModes[scenario.sensorMode];
+            
+            const pixelCount = sensor.width * sensor.height;
+            const pixelRatio = pixelCount / baselineConfig.pixelCount;
+            const fpsRatio = scenario.fps / baselineConfig.fps;
+            
+            const baseRate = baselineDataRates[scenario.recordFormat];
+            const mbps = baseRate * pixelRatio * fpsRatio;
+            
+            const gbhr = (mbps * 3600) / 1024;
+            const tbhr = gbhr / 1024;
+            
+            const cardCount = scenario.cardCount || 1;
+            const totalStorage = scenario.magSize * cardCount;
+            const magSizeMB = totalStorage * 1024;
+            const recordTimeMinutes = magSizeMB / mbps / 60;
+            
+            const totalMinutes = Math.floor(recordTimeMinutes);
+            const hrs = Math.floor(recordTimeMinutes / 60);
+            const mins = Math.floor(recordTimeMinutes % 60);
+            
+            let timeText = hrs > 0 ? `${hrs} hr ${mins} min` : `${mins} min`;
+            
+            // Format total storage
+            let storageText;
+            if (totalStorage >= 1024) {
+                storageText = `${(totalStorage / 1024).toFixed(2)} TB`;
+            } else {
+                storageText = `${totalStorage} GB`;
+            }
+            if (cardCount > 1) {
+                storageText += ` (${cardCount}× ${scenario.magSize}GB)`;
+            }
+            
+            el.querySelector('.total-storage').textContent = storageText;
+            el.querySelector('.record-time').textContent = timeText;
+            el.querySelector('.record-time-min').textContent = hrs > 0 ? `${totalMinutes} min` : '';
+            el.querySelector('.mbps').textContent = Math.round(mbps);
+            el.querySelector('.mbits').textContent = Math.round(mbps * 8) + ' Mb/s';
+            el.querySelector('.gbhr').textContent = Math.round(gbhr);
+            el.querySelector('.tbhr').textContent = tbhr.toFixed(3);
+        }
+
+        // Render tabs
+        function renderTabs() {
+            const container = document.getElementById('tabsContainer');
+            container.innerHTML = scenarios.map(s => `
+                <div class="tab ${s.id === activeScenarioId ? 'active' : ''}" data-id="${s.id}">
+                    <span class="tab-name">${s.name}</span>
+                    ${scenarios.length > 1 ? '<span class="tab-close">×</span>' : ''}
+                </div>
+            `).join('') + '<div class="tab-add">+</div>';
+            
+            // Attach event listeners
+            container.querySelectorAll('.tab').forEach(tab => {
+                const id = parseInt(tab.dataset.id);
+                
+                tab.querySelector('.tab-name').addEventListener('click', () => {
+                    switchScenario(id);
+                });
+                
+                tab.querySelector('.tab-name').addEventListener('dblclick', () => {
+                    renameScenario(id);
+                });
+                
+                const closeBtn = tab.querySelector('.tab-close');
+                if (closeBtn) {
+                    closeBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        removeScenario(id);
+                    });
+                }
+            });
+            
+            container.querySelector('.tab-add').addEventListener('click', addScenario);
+        }
+
+        // Render everything
+        function renderAll() {
+            renderScenarios();
+            renderTabs();
+        }
+
+        // Export to notes
+        function exportToNotes() {
+            const date = new Date().toLocaleDateString('en-US', { 
+                year: 'numeric', 
+                month: 'short', 
+                day: 'numeric' 
+            });
+            
+            let text = `RED Komodo Storage Plan - ${date}\n\n`;
+            
+            scenarios.forEach(scenario => {
+                const sensor = sensorModes[scenario.sensorMode];
+                const format = scenario.recordFormat.toUpperCase();
+                
+                const pixelCount = sensor.width * sensor.height;
+                const pixelRatio = pixelCount / baselineConfig.pixelCount;
+                const fpsRatio = scenario.fps / baselineConfig.fps;
+                const baseRate = baselineDataRates[scenario.recordFormat];
+                const mbps = Math.round(baseRate * pixelRatio * fpsRatio);
+                
+                const cardCount = scenario.cardCount || 1;
+                const totalStorage = scenario.magSize * cardCount;
+                const magSizeMB = totalStorage * 1024;
+                const recordTimeMinutes = Math.floor(magSizeMB / (baseRate * pixelRatio * fpsRatio) / 60);
+                const hrs = Math.floor(recordTimeMinutes / 60);
+                const mins = recordTimeMinutes % 60;
+                const timeText = hrs > 0 ? `${hrs}h ${mins}m` : `${mins}m`;
+                
+                const storageText = cardCount > 1 ? `${cardCount}× ${scenario.magSize}GB = ${totalStorage}GB` : `${scenario.magSize}GB`;
+                
+                text += `${scenario.name}:\n`;
+                text += `${sensor.name}, REDCODE ${format}, ${scenario.fps}fps\n`;
+                text += `Storage: ${storageText}\n`;
+                text += `Record Time: ${timeText}, MB/s: ${mbps}\n\n`;
+            });
+            
+            // Copy to clipboard and share if possible
+            if (navigator.share) {
+                navigator.share({
+                    title: 'RED Komodo Storage Plan',
+                    text: text
+                });
+            } else if (navigator.clipboard) {
+                navigator.clipboard.writeText(text).then(() => {
+                    alert('Copied to clipboard!');
+                });
+            } else {
+                alert(text);
+            }
+        }
+
+        // Start app
+        init();
+    </script>
+</body>
+</html>
